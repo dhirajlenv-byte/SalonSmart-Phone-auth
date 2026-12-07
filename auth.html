@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SalonSmart Phone Login</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <h3>SalonSmart Phone Login</h3>
+
+  <input id="phone" type="tel" placeholder="+97798XXXXXXXX">
+  <div id="recaptcha-container"></div>
+  <button onclick="sendOTP()">Send OTP</button>
+
+  <br><br>
+  <input id="otp" type="text" maxlength="6" placeholder="Enter 6-digit OTP">
+  <button onclick="verifyOTP()">Verify OTP</button>
+
+  <p id="message"></p>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBtLqBI2LIWsP5Yo3UxOui2suPt2ZzYfzU",
+      authDomain: "project1-1400e.firebaseapp.com",
+      projectId: "project1-1400e",
+      appId: "1:49349458834:web:2a3fe44169d5de188e1f4b"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    let confirmationResult;
+    let recaptchaVerifier;
+
+    function sendToApp(data) {
+      if (window.AppInventor) {
+        window.AppInventor.setWebViewString(JSON.stringify(data));
+      }
+    }
+
+    async function sendOTP() {
+      try {
+        const phone = document.getElementById("phone").value.trim();
+
+        if (!phone.startsWith("+")) {
+          throw new Error("Phone number must include country code, e.g. +977");
+        }
+
+        if (!recaptchaVerifier) {
+          recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
+            "recaptcha-container",
+            { size: "normal" },
+            auth
+          );
+          await recaptchaVerifier.render();
+        }
+
+        confirmationResult = await auth.signInWithPhoneNumber(
+          phone,
+          recaptchaVerifier
+        );
+
+        document.getElementById("message").innerText =
+          "OTP sent. Please check your phone.";
+
+        sendToApp({status: "OTP_SENT"});
+      } catch (error) {
+        document.getElementById("message").innerText = error.message;
+        sendToApp({status: "ERROR", message: error.message});
+      }
+    }
+
+    async function verifyOTP() {
+      try {
+        if (!confirmationResult) {
+          throw new Error("Please send OTP first.");
+        }
+
+        const code = document.getElementById("otp").value.trim();
+
+        if (!/^\d{6}$/.test(code)) {
+          throw new Error("Enter a valid 6-digit OTP.");
+        }
+
+        const result = await confirmationResult.confirm(code);
+        const user = result.user;
+        const token = await user.getIdToken();
+
+        document.getElementById("message").innerText =
+          "Phone verification successful!";
+
+        sendToApp({
+          status: "LOGIN_SUCCESS",
+          uid: user.uid,
+          phone: user.phoneNumber,
+          idToken: token
+        });
+      } catch (error) {
+        document.getElementById("message").innerText = error.message;
+        sendToApp({status: "ERROR", message: error.message});
+      }
+    }
+  </script>
+</body>
+</html>
