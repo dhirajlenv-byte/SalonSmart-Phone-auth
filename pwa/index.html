@@ -27,7 +27,7 @@
     header {
       background: #111827;
       color: white;
-      padding: 20px 7%;
+      padding: 15px 7%;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -36,9 +36,19 @@
     }
 
     .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-size: 27px;
       font-weight: bold;
       color: #f5c76b;
+    }
+
+    .logo img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      border-radius: 10px;
     }
 
     nav a {
@@ -102,7 +112,7 @@
       box-shadow: 0 5px 18px #00000012;
     }
 
-    .card .symbol {
+    .symbol {
       font-size: 38px;
       margin-bottom: 15px;
     }
@@ -149,6 +159,15 @@
       line-height: 1.8;
     }
 
+    .footer-logo {
+      width: 55px;
+      height: 55px;
+      object-fit: contain;
+      border-radius: 10px;
+      vertical-align: middle;
+      margin-bottom: 8px;
+    }
+
     @media (max-width: 600px) {
       header {
         justify-content: center;
@@ -169,7 +188,11 @@
 <body>
 
   <header>
-    <div class="logo">✂ SalonSmart</div>
+    <div class="logo">
+      <img src="./icons/icon-192.jpeg" alt="SalonSmart Logo">
+      SalonSmart
+    </div>
+
     <nav>
       <a href="#home">Home</a>
       <a href="#services">Services</a>
@@ -227,7 +250,10 @@
   </section>
 
   <footer>
-    <h3>✂ SalonSmart</h3>
+    <img class="footer-logo"
+         src="./icons/icon-192.jpeg"
+         alt="SalonSmart Logo">
+    <h3>SalonSmart</h3>
     <p>Smart Multi-Salon Booking Platform</p>
     <p>© 2026 SalonSmart. All rights reserved.</p>
   </footer>
